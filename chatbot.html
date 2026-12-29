@@ -272,28 +272,29 @@
         function getBotResponse(userMessage) {
             userMessage = userMessage.toLowerCase();
             
-            // Menstrual cycle responses
-            if (userMessage.includes('cycle') || userMessage.includes('phase') || userMessage.includes('period')) {
-                return "The menstrual cycle has four phases:\n1. Menstrual phase (days 1-5)\n2. Follicular phase (days 6-14)\n3. Ovulation phase (day 14)\n4. Luteal phase (days 15-28)\n\nWould you like details about any specific phase?";
-            } 
-            // Hygiene responses
-            else if (userMessage.includes('hygiene') || userMessage.includes('clean') || userMessage.includes('product')) {
-                return "For menstrual hygiene, we recommend:\n- Pads (change every 4-6 hrs)\n- Tampons (change every 4-8 hrs)\n- Menstrual cups (can last up to 12 hrs)\n- Period panties (great backup)\n\nAlways wash hands before and after changing products!";
+            // Specific topics come first: most questions also contain the word "period"
+            // Nutrition responses
+            if (/\b(foods?|nutrition|diet|eat|eating)\b/.test(userMessage)) {
+                return "During your period, focus on:\n🍫 Dark chocolate (magnesium)\n🥬 Leafy greens (iron)\n🐟 Salmon (omega-3s)\n🥑 Avocados (healthy fats)\n💧 Plenty of water\n\nAvoid excess salt, caffeine, and processed sugars which can worsen bloating.";
             }
             // Cramp relief responses
             else if (userMessage.includes('cramp') || userMessage.includes('pain') || userMessage.includes('ache')) {
                 return "For period cramps, try:\n🔥 Heat pad on abdomen\n🧘‍♀️ Gentle yoga/stretching\n💊 OTC pain relievers (ibuprofen)\n🍵 Warm herbal tea\n🚶‍♀️ Light exercise\n\nOur 'Exercises' section has more detailed relief techniques!";
             }
-            // Nutrition responses
-            else if (userMessage.includes('food') || userMessage.includes('nutrition') || userMessage.includes('diet')) {
-                return "During your period, focus on:\n🍫 Dark chocolate (magnesium)\n🥬 Leafy greens (iron)\n🐟 Salmon (omega-3s)\n🥑 Avocados (healthy fats)\n💧 Plenty of water\n\nAvoid excess salt, caffeine, and processed sugars which can worsen bloating.";
+            // Hygiene responses
+            else if (userMessage.includes('hygiene') || userMessage.includes('clean') || userMessage.includes('product')) {
+                return "For menstrual hygiene, we recommend:\n- Pads (change every 4-6 hrs)\n- Tampons (change every 4-8 hrs)\n- Menstrual cups (can last up to 12 hrs)\n- Period panties (great backup)\n\nAlways wash hands before and after changing products!";
+            }
+            // Menstrual cycle responses
+            else if (userMessage.includes('cycle') || userMessage.includes('phase') || userMessage.includes('period')) {
+                return "The menstrual cycle has four phases:\n1. Menstrual phase (days 1-5)\n2. Follicular phase (days 6-14)\n3. Ovulation phase (day 14)\n4. Luteal phase (days 15-28)\n\nWould you like details about any specific phase?";
             }
             // General help
             else if (userMessage.includes('help') || userMessage.includes('support') || userMessage.includes('question')) {
                 return "I can help with:\n- Menstrual health info\n- Hygiene recommendations\n- Symptom management\n- Product advice\n\nTry asking about specific topics or use the quick reply buttons above!";
             }
             // Greetings
-            else if (userMessage.includes('hello') || userMessage.includes('hi') || userMessage.includes('hey')) {
+            else if (/\b(hello|hi|hey)\b/.test(userMessage)) {
                 return "Hi there! 💖 What menstrual health topic would you like to discuss today?";
             }
             // Goodbye

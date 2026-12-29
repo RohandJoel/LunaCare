@@ -149,19 +149,71 @@ function handleOnboarding(answer) {
 // ----------------------------
 //  CSV SEARCH ENGINE
 // ----------------------------
-function getResponse(input) {
-  input = input.toLowerCase();
+// Whole words are compared, never letters inside other words ("a" must not match "relaxation").
+// Rare words such as "cramp" count for more than common ones such as "period".
+const FILLER_WORDS = new Set(
+  ("a an the is are was be do does did i im i'm my me you your we it its this that these to of for on in at by with " +
+   "from and or if so can could should would will what what's which how when why who there some any have has get got " +
+   "tell about please during while need want know use best bad good really very healthy tip tips s t").split(" ")
+);
 
+// Different forms of the same word
+const SAME_WORD = {
+  relieve: "relief", relieving: "relief", reliefs: "relief", alleviate: "relief", alleviated: "relief", ease: "relief", easing: "relief",
+  help: "relief", helps: "relief", reduce: "relief", soothe: "relief",
+  food: "nutrition", foods: "nutrition", diet: "nutrition", eat: "nutrition", eating: "nutrition",
+  painful: "pain", cramping: "cramp", menstruation: "period", menstrual: "period", pregnancy: "pregnant",
+};
+
+function getWords(text) {
+  const words = text.toLowerCase().replace(/’/g, "'").match(/[a-z0-9']+/g) || [];
+  return new Set(words.map(w => {
+    if (SAME_WORD[w]) return SAME_WORD[w];
+    if (w.length > 3 && w.endsWith("s") && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+    return SAME_WORD[w] || w;
+  }));
+}
+
+const NO_WORDS = ["without", "no", "not", "don't", "doesn't", "won't", "can't", "never"];
+const saysNo = words => NO_WORDS.some(w => words.has(w));
+
+let wordCounts = null;
+
+function wordWeight(word) {
+  const rarity = Math.log(1 + qaData.length / (1 + Math.max(wordCounts.get(word) || 0, 4)));
+  return FILLER_WORDS.has(word) ? rarity * 0.15 : rarity;
+}
+
+function totalWeight(words) {
+  let total = 0;
+  words.forEach(w => (total += wordWeight(w)));
+  return total;
+}
+
+function getResponse(input) {
+  // Count once how many questions use each word
+  if (!wordCounts && qaData.length) {
+    wordCounts = new Map();
+    qaData.forEach(row => {
+      row.words = getWords(row.question);
+      row.words.forEach(w => wordCounts.set(w, (wordCounts.get(w) || 0) + 1));
+    });
+  }
+
+  const inputWords = getWords(input);
   let bestMatch = null;
   let maxScore = 0;
 
   for (const row of qaData) {
-    const qWords = row.question.split(" ");
-    let score = 0;
+    const shared = [...inputWords].filter(w => row.words.has(w));
+    // "help" or "relief" alone does not say what the question is about
+    if (!shared.some(w => w !== "relief" && !FILLER_WORDS.has(w))) continue;
 
-    qWords.forEach(w => {
-      if (input.includes(w)) score++;
-    });
+    // Share of both questions that is covered by the words they have in common (0 to 1)
+    let score = totalWeight(shared) / Math.sqrt(totalWeight(inputWords) * totalWeight(row.words));
+
+    // "period pain" must not get the answer for "a period without pain"
+    if (saysNo(row.words) !== saysNo(inputWords)) score *= 0.5;
 
     if (score > maxScore) {
       maxScore = score;
@@ -169,15 +221,12 @@ function getResponse(input) {
     }
   }
 
-  if (bestMatch && maxScore >= 2) {
+  if (bestMatch && maxScore >= 0.5) {
     return personalize(bestMatch.answer);
   }
 
   return "I'm still learning 💗 Try asking about cramps, cycles, hygiene, PMS, or nutrition!";
 }
-
-
-
 
 // ----------------------------
 //  USER MESSAGE HANDLER

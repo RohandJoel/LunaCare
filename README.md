@@ -18,7 +18,7 @@ The home page assistant is a keyword-matching bot written in plain JavaScript (`
 
 1. It asks a few set-up questions, such as name and cycle length. The answers stay in the browser tab and are gone on reload.
 2. It loads about 1,200 question-and-answer pairs from `femcare_data.csv`.
-3. For each message, it returns the answer whose question shares the most words with the message.
+3. For each message, it returns the answer whose question best matches the words in the message. Rarer words count for more.
 
 Because it only counts shared words, a short or unusual message can get an off-topic answer. `chatbot.html` is a simpler version with a fixed reply for each topic.
 

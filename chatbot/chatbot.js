@@ -177,6 +177,9 @@ function getWords(text) {
 const NO_WORDS = ["without", "no", "not", "don't", "doesn't", "won't", "can't", "never"];
 const saysNo = words => NO_WORDS.some(w => words.has(w));
 
+// "a period while pregnant" is a different question from "pregnant on my period"
+const isWhilePregnant = text => /\b(while|when|during)( [a-z']+){0,3} pregnan/i.test(text);
+
 let wordCounts = null;
 
 function wordWeight(word) {
@@ -214,6 +217,11 @@ function getResponse(input) {
 
     // "period pain" must not get the answer for "a period without pain"
     if (saysNo(row.words) !== saysNo(inputWords)) score *= 0.5;
+    // A question about pregnancy needs an answer about pregnancy
+    if (inputWords.has("pregnant") && !row.words.has("pregnant")) score *= 0.5;
+    // Sharing only the word "pregnant" is too little to answer from
+    if (inputWords.has("pregnant") && shared.filter(w => !FILLER_WORDS.has(w)).length === 1) score *= 0.6;
+    if (isWhilePregnant(input) !== isWhilePregnant(row.question)) score *= 0.5;
 
     if (score > maxScore) {
       maxScore = score;
@@ -256,13 +264,13 @@ quickReplies.forEach((btn) => {
     const text = btn.textContent;
     addMessage(text, "user");
 
-    if (onboardingActive) {
-      handleOnboarding(text);
-      return;
-    }
-
+    // A quick button always gets its answer, even during the set-up questions
     const reply = getResponse(text);
-    setTimeout(() => addMessage(reply, "bot"), 500);
+    setTimeout(() => {
+      addMessage(reply, "bot");
+      // Then repeat the set-up question that is still open
+      if (onboardingActive) addMessage(onboardingQuestions[onboardingStep], "bot");
+    }, 500);
   });
 });
 

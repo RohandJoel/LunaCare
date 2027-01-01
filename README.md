@@ -2,6 +2,8 @@
 
 A website that explains periods in plain language for first-time learners. It has learning pages, a product guide and a chatbot that answers common questions. The site's logo uses the project's other name, LunaFlow.
 
+![LunaCare home page](docs/home.png)
+
 - **Live demo:** https://luna-flow-smoky.vercel.app
 - **LunaCare Community:** the project's anonymous Q&A space, in [its own repo](https://github.com/RohandJoel/Luna-Care-Community-) with [its own live demo](https://lunacare-community.vercel.app/)
 

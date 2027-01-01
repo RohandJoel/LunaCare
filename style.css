@@ -285,3 +285,33 @@ body {
   }
 }
 
+
+
+/* Phones: show the whole headline picture, and stop the two-column box squeezing its text. */
+@media (max-width: 768px) {
+  .background {
+    height: auto;
+    aspect-ratio: 1366 / 768;
+    background-size: contain;
+  }
+
+  .infocontainer {
+    flex-direction: column;
+    margin: 24px 10px;
+    padding: 8px;
+  }
+
+  .header .nav-links {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0 1.1rem;
+  }
+
+  .header .nav-link {
+    padding: 10px 0;
+  }
+
+  .header #logoimg img {
+    margin-bottom: 0;
+  }
+}
